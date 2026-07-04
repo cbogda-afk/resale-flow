@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Resale Flow">
+<meta name="theme-color" content="#FFFDF9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>*{margin:0;padding:0;box-sizing:border-box}</style>
+</head>
+<body>
+<title>Resale Flow</title>
+<style>
+  :root {
+    --paper: #FFFDF9;
+    --ink: #2A241D;
+    --ink-soft: #6B6053;
+    --sticker: #D93A2B;
+    --manila: #EFE2C4;
+    --manila-deep: #E3D2A9;
+    --sold: #3E7C4F;
+    --line: #E5DCCB;
+    --display: 'Arial Narrow', 'Segoe UI', -apple-system, 'Helvetica Neue', sans-serif;
+    --body: 'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+  }
+  html { background: var(--paper); }
+  body {
+    font-family: var(--body);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 18px 16px 96px; }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 30px;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    line-height: 1;
+    margin: 0;
+  }
+  h1 .arrow { color: var(--sticker); }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sticker);
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  /* stats strip */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 16px 0 4px;
+  }
+  .stat {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    padding: 8px 6px 6px;
+    text-align: center;
+    border-radius: 3px;
+  }
+  .stat .num {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .num.profit { color: var(--sold); }
+  .stat .lbl {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 3px;
+  }
+
+  /* section headers */
+  .sec {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 22px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec::after { content: ""; flex: 1; height: 1.5px; background: var(--line); }
+  .sec .count { color: var(--sticker); }
+
+  /* item cards */
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    font-family: var(--body);
+    background: var(--manila);
+    border: 1.5px solid var(--manila-deep);
+    border-radius: 3px 12px 3px 3px;
+    padding: 13px 14px 12px 46px;
+    box-shadow: 2px 2px 0 rgba(42,36,29,0.07);
+    cursor: pointer;
+    color: var(--ink);
+    font-size: 15px;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 15px; left: 15px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--manila-deep);
+  }
+  .card:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(42,36,29,0.07); }
+  .card.waiting { background: #F4F1EB; border-color: #D9D2C4; }
+  .card.done-card { background: #fff; border-color: var(--line); }
+  .card .name { font-weight: 650; display: block; margin-bottom: 3px; }
+  .card .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .card .hint { font-size: 12.5px; color: var(--ink-soft); }
+  .card .profit-line { font-size: 13px; color: var(--sold); font-weight: 650; }
+
+  .chip {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 2px 8px 1px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .chip.her    { background: var(--sticker); color: #FFF6F0; }
+  .chip.ai     { background: var(--ink); color: var(--manila); }
+  .chip.green  { background: #E7F0E9; color: var(--sold); }
+  .chip.plain  { background: #fff; color: var(--ink-soft); border: 1px solid var(--line); }
+
+  .empty {
+    border: 1.5px dashed var(--manila-deep);
+    background: #FBF6EA;
+    padding: 22px 18px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+    border-radius: 3px;
+  }
+
+  /* buttons */
+  .btn {
+    font-family: var(--display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 17px;
+    border: none;
+    border-radius: 3px;
+    padding: 13px 18px;
+    cursor: pointer;
+    width: 100%;
+  }
+  .btn.primary { background: var(--sticker); color: #FFF6F0; box-shadow: 2px 3px 0 rgba(42,36,29,0.18); }
+  .btn.primary:disabled { background: #D8CDB9; color: #FFFDF9; box-shadow: none; cursor: default; }
+  .btn.primary:active:not(:disabled) { transform: translate(1px,2px); box-shadow: 0 0 0; }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1.5px solid var(--line);
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+  .btn.sold-btn { background: var(--sold); color: #F0F6F1; box-shadow: 2px 3px 0 rgba(42,36,29,0.18); }
+  .btn.sold-btn:active { transform: translate(1px,2px); box-shadow: 0 0 0; }
+
+  .fab {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(488px, calc(100% - 32px));
+    z-index: 5;
+  }
+
+  /* add form + inputs */
+  .panel {
+    border: 1.5px solid var(--manila-deep);
+    background: var(--manila);
+    border-radius: 3px;
+    padding: 16px;
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel.white { background: #fff; border-color: var(--line); }
+  label.fld { display: flex; flex-direction: column; gap: 4px; }
+  label.fld span {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  input[type="text"], input[type="number"] {
+    font-family: var(--body);
+    font-size: 16px;
+    padding: 11px 12px;
+    border: 1.5px solid var(--manila-deep);
+    border-radius: 3px;
+    background: var(--paper);
+    color: var(--ink);
+    width: 100%;
+  }
+  input:focus { outline: 2.5px solid var(--sticker); outline-offset: 1px; border-color: transparent; }
+
+  /* detail view */
+  .back {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: none;
+    border: none;
+    padding: 6px 0;
+    cursor: pointer;
+  }
+  .item-title {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 27px;
+    line-height: 1.05;
+    text-transform: uppercase;
+    margin: 6px 0 4px;
+    text-wrap: balance;
+  }
+  .item-sub { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 14px; }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 4px 0 16px;
+  }
+  .dot {
+    flex: none;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--manila-deep);
+    background: #fff;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dot.done { background: var(--ink); border-color: var(--ink); color: var(--manila); }
+  .dot.now  { background: var(--sticker); border-color: var(--sticker); color: #FFF6F0; transform: scale(1.18); }
+  .dash { flex: 1; height: 2px; background: repeating-linear-gradient(to right, var(--manila-deep) 0 4px, transparent 4px 8px); }
+  .dash.done { background: var(--ink); }
+
+  .stepcard {
+    background: var(--manila);
+    border: 1.5px solid var(--manila-deep);
+    border-radius: 3px 14px 3px 3px;
+    padding: 18px;
+    box-shadow: 2px 3px 0 rgba(42,36,29,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stepcard.waiting { background: #F4F1EB; border-color: #D9D2C4; border-left: 5px solid var(--ink); }
+  .step-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--sticker);
+    text-transform: uppercase;
+  }
+  .stepcard h2 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 23px;
+    text-transform: uppercase;
+    line-height: 1.05;
+    margin: 2px 0 0;
+  }
+  .stepcard .why { font-size: 14px; color: var(--ink-soft); margin: 0; }
+
+  .checks { display: flex; flex-direction: column; gap: 8px; }
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    background: var(--paper);
+    border: 1.5px solid var(--manila-deep);
+    border-radius: 3px;
+    padding: 11px 12px;
+    cursor: pointer;
+    font-size: 15px;
+    text-align: left;
+    font-family: var(--body);
+    color: var(--ink);
+    width: 100%;
+  }
+  .check .box {
+    flex: none;
+    width: 20px; height: 20px;
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    background: #fff;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+  }
+  .check.on { border-color: var(--sold); background: #F2F7F3; }
+  .check.on .box { background: var(--sold); border-color: var(--sold); }
+  .check.on .txt { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .check .txt b { font-weight: 650; }
+  .check .sub { display: block; font-size: 12px; color: var(--ink-soft); text-decoration: none; }
+
+  .money-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .profit-box {
+    border: 2.5px solid var(--sold);
+    border-radius: 4px;
+    padding: 14px 16px;
+    text-align: center;
+    background: #F2F7F3;
+  }
+  .profit-box .big {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 34px;
+    color: var(--sold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .profit-box .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sold);
+    margin-top: 4px;
+  }
+  .breakdown { font-size: 13.5px; color: var(--ink-soft); text-align: center; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+
+  .row-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .danger-link {
+    background: none; border: none;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #B0A392;
+    cursor: pointer;
+    padding: 10px;
+    margin-top: 6px;
+  }
+
+  .sold-stamp {
+    display: inline-block;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sold);
+    border: 3px solid var(--sold);
+    border-radius: 4px;
+    padding: 3px 14px 1px;
+    transform: rotate(-4deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stepcard { animation: pop .18s ease-out; }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+(function () {
+  var KEY = 'resale-flow-v1';
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || { items: [] }; }
+    catch (e) { return { items: [] }; }
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+  var db = load();
+  var view = { name: 'home', id: null, adding: false, selling: false };
+
+  var STAGES = ['shoot', 'drop', 'claude', 'approve', 'listed'];
+  var STAGE_META = {
+    shoot:   { n: 1, title: 'Shoot the photos', who: 'her', hint: 'Needs photos' },
+    drop:    { n: 2, title: 'Drop in Drive', who: 'her', hint: 'Upload & hand off' },
+    claude:  { n: 3, title: 'Claude is drafting', who: 'ai', hint: 'Waiting on draft' },
+    approve: { n: 4, title: 'Approve & post', who: 'her', hint: 'Review the draft' },
+    listed:  { n: 5, title: 'Listed â€” waiting for a buyer', who: 'her', hint: 'Live right now' }
+  };
+
+  var SHOTS = [
+    { t: 'Front', s: 'Whole item, straight on, good light' },
+    { t: 'Back', s: 'Flip it over' },
+    { t: 'Tags', s: 'Brand + size label, readable' },
+    { t: 'Flaws', s: 'Close-up of any wear â€” honesty sells' },
+    { t: 'Details', s: 'Measurements, makerâ€™s marks, serials' }
+  ];
+  var DROPS = [
+    { t: 'Upload photos to Drive', s: 'Folder: Resale â€º 1 â€“ To List' },
+    { t: 'Add anything photos donâ€™t show', s: 'â€œsmoke-free home,â€ â€œworn onceâ€ â€” note or filename' },
+    { t: 'Tell Connor â€œnew batchâ€', s: 'That kicks Claude off' }
+  ];
+  var APPROVES = [
+    { t: 'Skim title, price, condition notes', s: 'Fix anything thatâ€™s off â€” you know the item' },
+    { t: 'Post the listing', s: 'eBay / Poshmark / Facebook Marketplace' },
+    { t: 'Move item to the â€œListedâ€ bin', s: 'So itâ€™s findable the day it sells' }
+  ];
+
+  function uid() { return 'i' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36); }
+  function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function item(id) {
+    for (var i = 0; i < db.items.length; i++) if (db.items[i].id === id) return db.items[i];
+    return null;
+  }
+  function profit(it) {
+    return (it.soldPrice || 0) - (it.fees || 0) - (it.cost || 0);
+  }
+
+  /* ---------- rendering ---------- */
+  var app = document.getElementById('app');
+
+  function render() {
+    if (view.name === 'item') {
+      var it = item(view.id);
+      if (!it) { view = { name: 'home' }; }
+      else { app.innerHTML = renderItem(it); bindItem(it); window.scrollTo(0, 0); return; }
+    }
+    app.innerHTML = renderHome();
+    bindHome();
+  }
+
+  function renderHome() {
+    var active = [], listed = [], sold = [], donated = [];
+    db.items.forEach(function (it) {
+      if (it.status === 'sold') sold.push(it);
+      else if (it.status === 'donated') donated.push(it);
+      else if (it.status === 'listed') listed.push(it);
+      else active.push(it);
+    });
+    var totalProfit = sold.reduce(function (a, it) { return a + profit(it); }, 0);
+
+    var h = '';
+    h += '<header>';
+    h += '<p class="eyebrow">Reseller operating manual</p>';
+    h += '<h1>Resale <span class="arrow">&rarr;</span> Flow</h1>';
+    h += '</header>';
+
+    h += '<div class="stats">';
+    h += stat(active.length, 'In progress');
+    h += stat(listed.length, 'Listed');
+    h += stat(sold.length, 'Sold');
+    h += '<div class="stat"><div class="num profit">' + money(totalProfit) + '</div><div class="lbl">Profit</div></div>';
+    h += '</div>';
+
+    if (view.adding) {
+      h += '<form class="panel" id="addForm">';
+      h += '<label class="fld"><span>What is it?</span><input type="text" id="addName" placeholder="e.g. Blue Patagonia fleece, M" autocomplete="off" required></label>';
+      h += '<label class="fld"><span>What you paid ($ &mdash; optional)</span><input type="number" id="addCost" inputmode="decimal" step="0.01" min="0" placeholder="4.99"></label>';
+      h += '<button class="btn primary" type="submit">Start this item</button>';
+      h += '<button class="btn ghost" type="button" id="addCancel">Cancel</button>';
+      h += '</form>';
+    }
+
+    if (!db.items.length && !view.adding) {
+      h += '<div class="sec">First item</div>';
+      h += '<div class="empty">Nothing in the pipeline yet.<br>Tap <b>+ Add an item</b> and itâ€™ll walk you through everything, one step at a time.</div>';
+    }
+
+    if (active.length) {
+      h += '<div class="sec">Your move <span class="count">' + active.length + '</span></div><div class="cards">';
+      active.forEach(function (it) { h += cardHtml(it); });
+      h += '</div>';
+    }
+    if (listed.length) {
+      h += '<div class="sec">Live listings <span class="count">' + listed.length + '</span></div><div class="cards">';
+      listed.forEach(function (it) { h += cardHtml(it); });
+      h += '</div>';
+    }
+    if (sold.length) {
+      h += '<div class="sec">Sold</div><div class="cards">';
+      sold.forEach(function (it) {
+        h += '<button class="card done-card" data-id="' + it.id + '">'
+          + '<span class="name">' + esc(it.name) + '</span>'
+          + '<span class="meta"><span class="chip green">Sold</span>'
+          + '<span class="profit-line">+' + money(profit(it)) + ' profit</span></span></button>';
+      });
+      h += '</div>';
+    }
+    if (donated.length) {
+      h += '<div class="sec">Donated / skipped</div><div class="cards">';
+      donated.forEach(function (it) {
+        h += '<button class="card done-card" data-id="' + it.id + '">'
+          + '<span class="name">' + esc(it.name) + '</span>'
+          + '<span class="meta"><span class="chip plain">Donated</span></span></button>';
+      });
+      h += '</div>';
+    }
+
+    if (!view.adding) h += '<div class="fab"><button class="btn primary" id="addBtn">+ Add an item</button></div>';
+    return h;
+  }
+
+  function stat(n, lbl) {
+    return '<div class="stat"><div class="num">' + n + '</div><div class="lbl">' + lbl + '</div></div>';
+  }
+
+  function cardHtml(it) {
+    var m = STAGE_META[it.status];
+    var waiting = it.status === 'claude';
+    var whoChip = waiting ? '<span class="chip ai">Claude</span>' : '<span class="chip her">You</span>';
+    return '<button class="card' + (waiting ? ' waiting' : '') + '" data-id="' + it.id + '">'
+      + '<span class="name">' + esc(it.name) + '</span>'
+      + '<span class="meta">' + whoChip
+      + '<span class="chip plain">Step ' + m.n + ' of 5</span>'
+      + '<span class="hint">' + m.hint + '</span></span></button>';
+  }
+
+  /* ---------- item detail ---------- */
+  function renderItem(it) {
+    var h = '<button class="back" id="backBtn">&larr; All items</button>';
+    h += '<div class="item-title">' + esc(it.name) + '</div>';
+    h += '<p class="item-sub">' + (it.cost ? 'Paid ' + money(it.cost) : 'Cost not recorded') +
+         (it.listPrice ? ' &middot; Listed at ' + money(it.listPrice) : '') + '</p>';
+
+    if (it.status === 'sold') {
+      var p = profit(it);
+      h += '<div style="text-align:center;margin:18px 0 14px"><span class="sold-stamp">Sold</span></div>';
+      h += '<div class="profit-box"><div class="big">' + (p >= 0 ? '+' : 'âˆ’') + money(Math.abs(p)) + '</div><div class="lbl">Your profit</div></div>';
+      h += '<p class="breakdown">Sold ' + money(it.soldPrice || 0) + ' &minus; fees &amp; shipping ' + money(it.fees || 0) + ' &minus; paid ' + money(it.cost || 0) + '</p>';
+      h += '<div class="row-actions"><button class="btn ghost" id="backBtn2">Back to all items</button></div>';
+      h += '<div style="text-align:center"><button class="danger-link" id="delBtn">Delete this item</button></div>';
+      return h;
+    }
+    if (it.status === 'donated') {
+      h += '<div class="stepcard waiting"><span class="step-label" style="color:var(--ink-soft)">Closed out</span><h2>Donated</h2>' +
+           '<p class="why">Good call â€” not everything is worth the fees and shipping. On to the next one.</p></div>';
+      h += '<div style="text-align:center"><button class="danger-link" id="delBtn">Delete this item</button></div>';
+      return h;
+    }
+
+    /* stepper */
+    var idx = STAGES.indexOf(it.status);
+    h += '<div class="stepper">';
+    for (var i = 0; i < 5; i++) {
+      var cls = i < idx ? 'done' : (i === idx ? 'now' : '');
+      h += '<div class="dot ' + cls + '">' + (i < idx ? 'âœ“' : (i + 1)) + '</div>';
+      if (i < 4) h += '<div class="dash' + (i < idx ? ' done' : '') + '"></div>';
+    }
+    h += '</div>';
+
+    var m = STAGE_META[it.status];
+    var waiting = it.status === 'claude';
+    h += '<div class="stepcard' + (waiting ? ' waiting' : '') + '">';
+    h += '<div><span class="step-label"' + (waiting ? ' style="color:var(--ink-soft)"' : '') + '>Step ' + m.n + ' of 5 &middot; ' +
+         (waiting ? 'Claudeâ€™s move' : 'Your move') + '</span><h2>' + m.title + '</h2></div>';
+
+    if (it.status === 'shoot') {
+      h += '<p class="why">Five photos, phone camera, natural light, plain background. Tap each one as you take it.</p>';
+      h += checksHtml(SHOTS, it.shots, 'shot');
+      h += '<button class="btn primary" id="advBtn"' + (allOn(it.shots, 5) ? '' : ' disabled') + '>Photos done &rarr; next</button>';
+    }
+    else if (it.status === 'drop') {
+      h += '<p class="why">This is the whole handoff. Once itâ€™s dropped, youâ€™re off duty until the draft comes back.</p>';
+      h += checksHtml(DROPS, it.drops, 'drop');
+      h += '<button class="btn primary" id="advBtn"' + (allOn(it.drops, 3) ? '' : ' disabled') + '>Handed off &rarr; next</button>';
+    }
+    else if (it.status === 'claude') {
+      h += '<p class="why">Claude is identifying the item, checking real eBay <i>sold</i> prices, writing the listing, and giving a list-or-donate verdict. Nothing for you to do â€” come back when the draft is ready.</p>';
+      h += '<button class="btn primary" id="advBtn">The draft came back &rarr;</button>';
+      h += '<button class="btn ghost" id="donateBtn">Verdict was â€œdonateâ€ â€” skip it</button>';
+    }
+    else if (it.status === 'approve') {
+      h += '<p class="why">Read it like an editor, not a writer â€” you know the item, just check nothingâ€™s wrong.</p>';
+      h += checksHtml(APPROVES, it.approves, 'appr');
+      h += '<label class="fld"><span>Listed price ($)</span><input type="number" id="listPrice" inputmode="decimal" step="0.01" min="0" placeholder="24.99" value="' + (it.listPrice || '') + '"></label>';
+      h += '<button class="btn primary" id="advBtn"' + (allOn(it.approves, 3) ? '' : ' disabled') + '>Itâ€™s live &rarr;</button>';
+      h += '<button class="btn ghost" id="donateBtn">Actually â€” donate this one</button>';
+    }
+    else if (it.status === 'listed') {
+      if (!view.selling) {
+        h += '<p class="why">Nothing to do but wait. When it sells: ship within 1â€“2 days, then log it here.</p>';
+        h += '<button class="btn sold-btn" id="soldBtn">It sold!</button>';
+        h += '<button class="btn ghost" id="donateBtn">Pull the listing &amp; donate</button>';
+      } else {
+        h += '<p class="why">Log the sale â€” this is where the profit number comes from.</p>';
+        h += '<div class="money-row">';
+        h += '<label class="fld"><span>Sold for ($)</span><input type="number" id="soldPrice" inputmode="decimal" step="0.01" min="0" placeholder="24.99" value="' + (it.listPrice || '') + '"></label>';
+        h += '<label class="fld"><span>Fees + shipping ($)</span><input type="number" id="soldFees" inputmode="decimal" step="0.01" min="0" placeholder="6.50"></label>';
+        h += '</div>';
+        h += '<button class="btn sold-btn" id="confirmSold">Log the sale</button>';
+        h += '<button class="btn ghost" id="cancelSold">Back</button>';
+      }
+    }
+    h += '</div>';
+    h += '<div style="text-align:center"><button class="danger-link" id="delBtn">Delete this item</button></div>';
+    return h;
+  }
+
+  function checksHtml(defs, state, prefix) {
+    state = state || [];
+    var h = '<div class="checks">';
+    defs.forEach(function (d, i) {
+      var on = !!state[i];
+      h += '<button type="button" class="check' + (on ? ' on' : '') + '" data-chk="' + prefix + i + '">'
+        + '<span class="box">' + (on ? 'âœ“' : '') + '</span>'
+        + '<span class="txt"><b>' + d.t + '</b><span class="sub">' + d.s + '</span></span></button>';
+    });
+    return h + '</div>';
+  }
+  function allOn(arr, n) {
+    if (!arr) return false;
+    for (var i = 0; i < n; i++) if (!arr[i]) return false;
+    return true;
+  }
+
+  /* ---------- events ---------- */
+  function bindHome() {
+    var addBtn = document.getElementById('addBtn');
+    if (addBtn) addBtn.onclick = function () { view.adding = true; render(); document.getElementById('addName').focus(); };
+    var cancel = document.getElementById('addCancel');
+    if (cancel) cancel.onclick = function () { view.adding = false; render(); };
+    var form = document.getElementById('addForm');
+    if (form) form.onsubmit = function (e) {
+      e.preventDefault();
+      var name = document.getElementById('addName').value.trim();
+      if (!name) return;
+      var cost = parseFloat(document.getElementById('addCost').value);
+      var it = { id: uid(), name: name, cost: isNaN(cost) ? 0 : cost, status: 'shoot', shots: [], drops: [], approves: [], created: new Date().toISOString() };
+      db.items.unshift(it);
+      save();
+      view = { name: 'item', id: it.id };
+      render();
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (el) {
+      el.onclick = function () { view = { name: 'item', id: el.getAttribute('data-id') }; render(); };
+    });
+  }
+
+  function bindItem(it) {
+    var back = function () { view = { name: 'home' }; render(); };
+    var b1 = document.getElementById('backBtn'); if (b1) b1.onclick = back;
+    var b2 = document.getElementById('backBtn2'); if (b2) b2.onclick = back;
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-chk]'), function (el) {
+      el.onclick = function () {
+        var key = el.getAttribute('data-chk');
+        var i = parseInt(key.slice(-1), 10);
+        var arr = key.indexOf('shot') === 0 ? 'shots' : key.indexOf('drop') === 0 ? 'drops' : 'approves';
+        it[arr] = it[arr] || [];
+        it[arr][i] = !it[arr][i];
+        save(); render();
+      };
+    });
+
+    var adv = document.getElementById('advBtn');
+    if (adv) adv.onclick = function () {
+      if (it.status === 'approve') {
+        var lp = parseFloat(document.getElementById('listPrice').value);
+        if (!isNaN(lp)) it.listPrice = lp;
+      }
+      var idx = STAGES.indexOf(it.status);
+      it.status = STAGES[Math.min(idx + 1, 4)];
+      save(); render();
+    };
+
+    var don = document.getElementById('donateBtn');
+    if (don) don.onclick = function () { it.status = 'donated'; save(); render(); };
+
+    var soldBtn = document.getElementById('soldBtn');
+    if (soldBtn) soldBtn.onclick = function () { view.selling = true; render(); };
+    var cancelSold = document.getElementById('cancelSold');
+    if (cancelSold) cancelSold.onclick = function () { view.selling = false; render(); };
+    var confirmSold = document.getElementById('confirmSold');
+    if (confirmSold) confirmSold.onclick = function () {
+      var sp = parseFloat(document.getElementById('soldPrice').value);
+      var fe = parseFloat(document.getElementById('soldFees').value);
+      if (isNaN(sp)) { document.getElementById('soldPrice').focus(); return; }
+      it.soldPrice = sp;
+      it.fees = isNaN(fe) ? 0 : fe;
+      it.status = 'sold';
+      it.soldDate = new Date().toISOString();
+      view.selling = false;
+      save(); render();
+    };
+
+    var del = document.getElementById('delBtn');
+    if (del) del.onclick = function () {
+      if (!confirm('Delete â€œ' + it.name + 'â€? This canâ€™t be undone.')) return;
+      db.items = db.items.filter(function (x) { return x.id !== it.id; });
+      save();
+      view = { name: 'home' };
+      render();
+    };
+  }
+
+  render();
+})();
+</script>
+
+</body>
+</html>
